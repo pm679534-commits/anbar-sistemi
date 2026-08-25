@@ -83,7 +83,7 @@ export const productSchema = z.object({
   min_price: z.number().min(0).optional().nullable(),
   tax_rate: z.number().min(0).max(100).default(20),
   weight: z.number().min(0).optional().nullable(),
-  dimensions: z.record(z.number()).optional().nullable(),
+  dimensions: z.record(z.string(), z.number()).optional().nullable(),
   images: z.array(z.string().url()).default([]),
   barcode: z.string().optional().nullable(),
   tags: z.array(z.string()).optional().nullable(),
@@ -96,7 +96,7 @@ export const productVariantSchema = z.object({
   product_id: z.string().uuid(),
   sku: z.string().min(2, 'SKU должен содержать минимум 2 символа'),
   name: z.string().min(2, 'Название должно содержать минимум 2 символа'),
-  attributes: z.record(z.string()).default({}),
+  attributes: z.record(z.string(), z.string()).default({}),
   cost_price: z.number().min(0).optional().nullable(),
   selling_price: z.number().min(0).optional().nullable(),
   barcode: z.string().optional().nullable(),
@@ -164,7 +164,7 @@ export const orderSchema = z.object({
   status: z.enum(['pending', 'confirmed', 'processing', 'shipped', 'delivered', 'cancelled', 'refunded']).default('pending'),
   discount_amount: z.number().min(0).default(0),
   notes: z.string().optional().nullable(),
-  shipping_address: z.record(z.string()).optional().nullable(),
+  shipping_address: z.record(z.string(), z.string()).optional().nullable(),
   items: z.array(orderItemSchema).min(1, 'Заказ должен содержать хотя бы один товар'),
 });
 

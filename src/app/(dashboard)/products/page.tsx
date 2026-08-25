@@ -19,7 +19,7 @@ interface ProductWithDetails {
   id: string;
   sku: string;
   name: string;
-  price: number;
+  selling_price: number;
   is_active: boolean;
   category: {
     name: string;
@@ -27,7 +27,7 @@ interface ProductWithDetails {
   supplier: {
     name: string;
   } | null;
-  stock_entries: Array<{
+  stock: Array<{
     quantity: number;
   }>;
 }
@@ -59,11 +59,11 @@ export default async function ProductsPage({ searchParams }: PageProps) {
       id,
       sku,
       name,
-      price,
+      selling_price,
       is_active,
       category:categories(name),
       supplier:suppliers(name),
-      stock_entries(quantity)
+      stock(quantity)
     `, { count: 'exact' });
 
   // Apply filters
@@ -98,10 +98,10 @@ export default async function ProductsPage({ searchParams }: PageProps) {
     console.error('Error fetching products:', error);
   }
 
-  const productsWithStock = (products || []).map((product: any) => ({
+  const productsWithStock = (products || []).map((product) => ({
     ...product,
-    total_stock: product.stock_entries?.reduce(
-      (sum: number, entry: any) => sum + entry.quantity,
+    total_stock: product.stock?.reduce(
+      (sum, entry) => sum + entry.quantity,
       0
     ) || 0,
   }));
@@ -251,7 +251,7 @@ export default async function ProductsPage({ searchParams }: PageProps) {
                         </Badge>
                       </TableCell>
                       <TableCell className="text-right font-medium">
-                        {formatCurrency(product.price)}
+                        {formatCurrency(product.selling_price)}
                       </TableCell>
                       <TableCell>
                         <Badge variant={product.is_active ? 'success' : 'secondary'}>

@@ -34,11 +34,12 @@ interface StockMovementWithDetails extends StockMovement {
   } | null;
 }
 
-interface LowStockProduct extends Product {
+interface LowStockProduct extends Omit<Product, 'category'> {
   total_stock: number;
   category: {
     name: string;
   } | null;
+  minimum_stock: number;
 }
 
 const movementTypeLabels: Record<string, string> = {
@@ -83,11 +84,14 @@ export default async function DashboardPage() {
 
     // Total stock value - sum all stock entries
     supabase
-      .from('stock_entries')
-      .select('quantity, product:products(price)'),
+      .from('stock')
+      .select('quantity, product:products(cost_price)'),
 
     // Low stock products count
-    supabase.rpc('get_low_stock_products', { threshold: 10 }),
+    supabase
+      .from('products')
+      .select('*', { count: 'exact', head: true })
+      .lt('minimum_stock', 10),
 
     // Pending orders count
     supabase
@@ -113,7 +117,7 @@ export default async function DashboardPage() {
       .select(`
         *,
         category:categories(name),
-        stock_entries(quantity)
+        stock(quantity)
       `)
       .eq('is_active', true)
   ]);
@@ -124,12 +128,12 @@ export default async function DashboardPage() {
   let totalStockValue = 0;
   if (stockResult.data) {
     totalStockValue = stockResult.data.reduce((sum, entry) => {
-      const price = entry.product?.price || 0;
+      const price = entry.product?.cost_price || 0;
       return sum + (entry.quantity * price);
     }, 0);
   }
 
-  const lowStockCount = Array.isArray(lowStockResult.data) ? lowStockResult.data.length : 0;
+  const lowStockCount = lowStockResult.count || 0;
   const pendingOrders = ordersResult.count || 0;
 
   const recentMovements = (movementsResult.data || []) as StockMovementWithDetails[];
@@ -138,18 +142,19 @@ export default async function DashboardPage() {
   let lowStockProducts: LowStockProduct[] = [];
   if (lowStockProductsResult.data) {
     lowStockProducts = lowStockProductsResult.data
-      .map((product: any) => {
-        const totalStock = product.stock_entries?.reduce(
-          (sum: number, entry: any) => sum + entry.quantity,
+      .map((product) => {
+        const totalStock = product.stock?.reduce(
+          (sum, entry) => sum + entry.quantity,
           0
         ) || 0;
         return {
           ...product,
           total_stock: totalStock,
-        };
+          minimum_stock: product.minimum_stock || 0,
+        } as LowStockProduct;
       })
-      .filter((product: any) => product.total_stock <= 10)
-      .sort((a: any, b: any) => a.total_stock - b.total_stock)
+      .filter((product) => product.total_stock <= 10)
+      .sort((a, b) => a.total_stock - b.total_stock)
       .slice(0, 5);
   }
 

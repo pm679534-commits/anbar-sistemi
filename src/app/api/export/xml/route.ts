@@ -47,18 +47,18 @@ export async function GET(req: NextRequest) {
     let filteredProducts = products || [];
     if (filter === 'in_stock') {
       filteredProducts = filteredProducts.filter(p =>
-        p.stock && p.stock.some((s: any) => (!warehouseId || s.warehouse_id === warehouseId) && s.quantity > 0)
+        p.stock && p.stock.some((s) => (!warehouseId || s.warehouse_id === warehouseId) && s.quantity > 0)
       );
     } else if (filter === 'out_of_stock') {
       filteredProducts = filteredProducts.filter(p =>
-        !p.stock || p.stock.every((s: any) => (!warehouseId || s.warehouse_id === warehouseId) && s.quantity === 0)
+        !p.stock || p.stock.every((s) => (!warehouseId || s.warehouse_id === warehouseId) && s.quantity === 0)
       );
     }
 
     if (warehouseId) {
       filteredProducts = filteredProducts.map(p => ({
         ...p,
-        stock: p.stock?.filter((s: any) => s.warehouse_id === warehouseId)
+        stock: p.stock?.filter((s) => s.warehouse_id === warehouseId) || []
       }));
     }
 
@@ -164,12 +164,12 @@ export async function GET(req: NextRequest) {
       if (product.stock && product.stock.length > 0) {
         xml += `
         <Остатки>`;
-        product.stock.forEach((s: any) => {
+        product.stock.forEach((s) => {
           xml += `
           <Остаток>
             <Склад>
               <Ид>${s.warehouse_id}</Ид>
-              <Наименование>${escapeXml(s.warehouses?.name || 'Склад')}</Наименование>
+              <Наименование>${escapeXml((s as any).warehouses?.name || 'Склад')}</Наименование>
             </Склад>
             <Количество>${s.quantity}</Количество>
           </Остаток>`;

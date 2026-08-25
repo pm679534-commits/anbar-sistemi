@@ -89,6 +89,7 @@ export interface Product {
   supplier?: Supplier;
   variants?: ProductVariant[];
   stock?: StockEntry[];
+  minimum_stock?: number;
 }
 
 export interface ProductVariant {
@@ -244,6 +245,7 @@ export interface ApiError {
 export interface DashboardStats {
   totalProducts: number;
   totalStock: number;
+  totalStockValue: number;
   lowStockCount: number;
   totalOrders: number;
   pendingOrders: number;
