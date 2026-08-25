@@ -1,36 +1,120 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# StockFlow - Multi-Warehouse Inventory Management System
 
-## Getting Started
+Production-ready, enterprise-grade inventory management system built with Next.js 14, Supabase, and Google Gemini AI.
 
-First, run the development server:
+## Features
+
+### Core Functionality
+- ✅ **Multi-warehouse management** - Unlimited warehouses with stock tracking per location
+- ✅ **Complete CRUD operations** - Products, variants, categories, suppliers, warehouses, orders
+- ✅ **Atomic stock operations** - Reservation, transfer, commit with PostgreSQL row locking
+- ✅ **Order management** - Full order lifecycle from creation to fulfillment
+- ✅ **Real-time analytics** - Dashboard with sales trends, stock levels, low-stock alerts
+
+### Security (Production-Ready)
+- ✅ **Row Level Security (RLS)** - All Supabase tables protected with role-based policies
+- ✅ **Role-based access control** - Admin, Manager, Staff roles with granular permissions
+- ✅ **Server-side validation** - Zod schema validation on all API routes
+- ✅ **Rate limiting** - Auth and export endpoints protected
+- ✅ **Audit logging** - All sensitive actions logged with IP/user agent
+- ✅ **CSRF protection** - Secure HTTP headers and proper CORS configuration
+- ✅ **No exposed secrets** - Service role key never sent to client
+
+### AI-Powered Analytics
+- ✅ **Sales trend analysis** - Google Gemini analyzes historical data
+- ✅ **Reorder predictions** - AI predicts when to reorder before stockout
+- ✅ **Auto product descriptions** - Generate descriptions from product attributes
+
+### Export Functionality
+- ✅ **Excel export (.xlsx)** - Multi-sheet workbooks with products, stock, and summary
+- ✅ **1C XML export (CommerceML 2.x)** - Direct import to 1C:Enterprise
+- ✅ **Filtering** - By status (all/in-stock/out-of-stock), warehouse, category
+- ✅ **Rate limited** - 20 exports per hour per user
+
+## Tech Stack
+
+- **Frontend**: Next.js 14 (App Router), TypeScript, Tailwind CSS
+- **Backend/Database**: Supabase (PostgreSQL, Auth, RLS, Storage)
+- **AI**: Google Gemini API (gemini-1.5-pro)
+- **Deployment**: Vercel (zero-config deployment)
+- **UI Components**: Radix UI, Lucide React icons
+- **Validation**: Zod
+- **Charts**: Recharts
+- **Export**: xlsx (Excel), custom XML generation (1C)
+
+## Prerequisites
+
+- Node.js 18+ and npm
+- Supabase account (supabase.com)
+- Google AI Studio API key (aistudio.google.com)
+- Vercel account (optional, for deployment)
+
+## Setup Instructions
+
+### 1. Install Dependencies
+
+```bash
+npm install
+```
+
+### 2. Set Up Supabase
+
+1. Create a new project at supabase.com
+2. Go to SQL Editor and run migrations in order:
+   - supabase/migrations/001_initial_schema.sql
+   - supabase/migrations/002_row_level_security.sql
+   - supabase/migrations/003_seed_data.sql
+3. Get credentials from Project Settings → API
+
+### 3. Configure Environment
+
+Copy .env.example to .env.local and fill in your credentials.
+
+### 4. Run Development Server
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open http://localhost:3000
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### 5. Create First Admin
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+1. Register at /auth/register
+2. Verify email
+3. In Supabase SQL Editor:
 
-## Learn More
+```sql
+UPDATE profiles SET role = 'admin' WHERE email = 'your-email@example.com';
+```
 
-To learn more about Next.js, take a look at the following resources:
+## Deployment to Vercel
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+1. Push to GitHub
+2. Import to Vercel
+3. Set environment variables
+4. Update Supabase Auth URLs with your Vercel domain
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## User Roles
 
-## Deploy on Vercel
+- **Staff**: View products, orders, profile
+- **Manager**: All Staff + CRUD products/categories/suppliers, transfers, exports
+- **Admin**: All Manager + manage users/warehouses, delete products
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Security Best Practices
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+✅ Row Level Security enabled on all tables
+✅ Service role key never exposed to client
+✅ Server-side auth validation on all API routes
+✅ Input validation with Zod
+✅ Rate limiting on sensitive endpoints
+✅ Audit logs for all critical actions
+✅ Secure HTTP headers configured
+
+## Support
+
+For issues or questions, contact the development team.
+
+---
+
+**Built with Next.js 14 and Supabase**
