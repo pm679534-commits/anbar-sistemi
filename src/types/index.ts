@@ -244,14 +244,9 @@ export interface ApiError {
 // Dashboard analytics types
 export interface DashboardStats {
   totalProducts: number;
-  totalStock: number;
   totalStockValue: number;
   lowStockCount: number;
-  totalOrders: number;
   pendingOrders: number;
-  revenueThisMonth: number;
-  revenuePrevMonth: number;
-  fulfillmentRate: number;
 }
 
 export interface StockSummary {

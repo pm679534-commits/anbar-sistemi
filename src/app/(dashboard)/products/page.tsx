@@ -98,10 +98,10 @@ export default async function ProductsPage({ searchParams }: PageProps) {
     console.error('Error fetching products:', error);
   }
 
-  const productsWithStock = (products || []).map((product) => ({
+  const productsWithStock = (products || []).map((product: ProductWithDetails) => ({
     ...product,
     total_stock: product.stock?.reduce(
-      (sum, entry) => sum + entry.quantity,
+      (sum: number, entry: { quantity: number }) => sum + entry.quantity,
       0
     ) || 0,
   }));

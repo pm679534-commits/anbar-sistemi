@@ -40,9 +40,9 @@ export default function ProductsManagementPage() {
       supabase.from('categories').select('*').eq('is_active', true),
       supabase.from('suppliers').select('*').eq('is_active', true)
     ]);
-    if (productsRes.data) setProducts(productsRes.data as Product[]);
-    if (categoriesRes.data) setCategories(categoriesRes.data);
-    if (suppliersRes.data) setSuppliers(suppliersRes.data);
+    if (productsRes.data) setProducts(productsRes.data as unknown as Product[]);
+    if (categoriesRes.data) setCategories(categoriesRes.data as Category[]);
+    if (suppliersRes.data) setSuppliers(suppliersRes.data as Supplier[]);
     setLoading(false);
   }
 
@@ -71,14 +71,23 @@ export default function ProductsManagementPage() {
     setError('');
 
     const data = {
-      sku: formData.sku, name: formData.name, description: formData.description || null, short_description: formData.short_description || null,
-      category_id: formData.category_id || null, supplier_id: formData.supplier_id || null, brand: formData.brand || null, unit: formData.unit,
-      cost_price: parseFloat(formData.cost_price), selling_price: parseFloat(formData.selling_price), barcode: formData.barcode || null, is_active: formData.is_active
+      sku: formData.sku,
+      name: formData.name,
+      description: formData.description || null,
+      short_description: formData.short_description || null,
+      category_id: formData.category_id || null,
+      supplier_id: formData.supplier_id || null,
+      brand: formData.brand || null,
+      unit: formData.unit,
+      cost_price: parseFloat(formData.cost_price),
+      selling_price: parseFloat(formData.selling_price),
+      barcode: formData.barcode || null,
+      is_active: formData.is_active
     };
 
     const { error: saveError } = editingProduct
-      ? await supabase.from('products').update(data as any).eq('id', editingProduct.id)
-      : await supabase.from('products').insert(data as any);
+      ? await supabase.from('products').update(data).eq('id', editingProduct.id)
+      : await supabase.from('products').insert(data);
 
     if (saveError) {
       setError(saveError.message);

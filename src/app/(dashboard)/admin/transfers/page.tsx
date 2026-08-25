@@ -34,8 +34,8 @@ export default function TransfersPage() {
       supabase.from('warehouses').select('*').eq('is_active', true),
       supabase.from('products').select('id, name, sku').eq('is_active', true).limit(100)
     ]);
-    if (transfersRes.data) setTransfers(transfersRes.data as WarehouseTransfer[]);
-    if (whRes.data) setWarehouses(whRes.data);
+    if (transfersRes.data) setTransfers(transfersRes.data as unknown as WarehouseTransfer[]);
+    if (whRes.data) setWarehouses(whRes.data as Warehouse[]);
     if (prodRes.data) setProducts(prodRes.data as Product[]);
     setLoading(false);
   }
@@ -67,10 +67,10 @@ export default function TransfersPage() {
       quantity: parseInt(form.quantity),
       notes: form.notes || null,
       initiated_by: user?.id || null,
-      status: 'pending'
+      status: 'pending' as const
     };
 
-    const { error: saveError } = await supabase.from('warehouse_transfers').insert(data as any);
+    const { error: saveError } = await supabase.from('warehouse_transfers').insert(data);
     if (saveError) { setError(saveError.message); setSaving(false); return; }
 
     setSaving(false);
@@ -81,7 +81,7 @@ export default function TransfersPage() {
   async function executeTransfer(transferId: string) {
     if (!confirm('Выполнить перемещение? Товар будет списан с исходного склада и зачислен на целевой.')) return;
 
-    const { error } = await supabase.rpc('execute_warehouse_transfer', { p_transfer_id: transferId } as any);
+    const { error } = await supabase.rpc('execute_warehouse_transfer', { p_transfer_id: transferId });
     if (error) {
       alert('Ошибка: ' + error.message);
       return;
@@ -91,7 +91,7 @@ export default function TransfersPage() {
 
   async function cancelTransfer(transferId: string) {
     if (!confirm('Отменить перемещение?')) return;
-    await supabase.from('warehouse_transfers').update({ status: 'cancelled' } as any).eq('id', transferId);
+    await supabase.from('warehouse_transfers').update({ status: 'cancelled' as const }).eq('id', transferId);
     loadData();
   }
 

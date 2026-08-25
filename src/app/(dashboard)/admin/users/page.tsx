@@ -29,17 +29,17 @@ export default function UsersPage() {
   async function loadUsers() {
     setLoading(true);
     const { data } = await supabase.from('profiles').select('*').order('created_at', { ascending: false });
-    if (data) setUsers(data);
+    if (data) setUsers(data as Profile[]);
     setLoading(false);
   }
 
   async function updateRole(userId: string, role: string) {
-    await supabase.from('profiles').update({ role } as any).eq('id', userId);
+    await supabase.from('profiles').update({ role: role as 'admin' | 'manager' | 'staff' }).eq('id', userId);
     loadUsers();
   }
 
   async function toggleActive(userId: string, isActive: boolean) {
-    await supabase.from('profiles').update({ is_active: !isActive } as any).eq('id', userId);
+    await supabase.from('profiles').update({ is_active: !isActive }).eq('id', userId);
     loadUsers();
   }
 

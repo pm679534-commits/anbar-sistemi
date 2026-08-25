@@ -27,6 +27,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { getInitials } from '@/lib/utils';
+import { Profile } from '@/types';
 
 interface DashboardLayoutProps {
   children: ReactNode;
@@ -76,8 +77,9 @@ export default async function DashboardLayout({ children }: DashboardLayoutProps
     redirect('/auth/login');
   }
 
-  const userInitials = getInitials(profile.full_name || user.email || 'U');
-  const userRole = profile.role as 'admin' | 'manager' | 'staff';
+  const userProfile: Profile = profile as Profile;
+  const userInitials = getInitials(userProfile.full_name || user.email || 'U');
+  const userRole = userProfile.role as 'admin' | 'manager' | 'staff';
 
   return (
     <div className="min-h-screen bg-slate-50">
@@ -158,10 +160,10 @@ export default async function DashboardLayout({ children }: DashboardLayoutProps
                 <DropdownMenuTrigger asChild>
                   <Button variant="ghost" className="flex items-center gap-3">
                     <div className="flex items-center gap-3">
-                      {profile.avatar_url ? (
+                      {userProfile.avatar_url ? (
                         <img
-                          src={profile.avatar_url}
-                          alt={profile.full_name || 'User'}
+                          src={userProfile.avatar_url}
+                          alt={userProfile.full_name || 'User'}
                           className="h-8 w-8 rounded-full object-cover"
                         />
                       ) : (
@@ -171,7 +173,7 @@ export default async function DashboardLayout({ children }: DashboardLayoutProps
                       )}
                       <div className="hidden lg:block text-left">
                         <p className="text-sm font-medium text-slate-900">
-                          {profile.full_name || user.email}
+                          {userProfile.full_name || user.email}
                         </p>
                         <Badge variant={roleColors[userRole]} className="text-xs mt-0.5">
                           {roleLabels[userRole]}
@@ -184,7 +186,7 @@ export default async function DashboardLayout({ children }: DashboardLayoutProps
                 <DropdownMenuContent align="end" className="w-56">
                   <DropdownMenuLabel>
                     <div className="flex flex-col space-y-1">
-                      <p className="text-sm font-medium">{profile.full_name || 'Пользователь'}</p>
+                      <p className="text-sm font-medium">{userProfile.full_name || 'Пользователь'}</p>
                       <p className="text-xs text-slate-500">{user.email}</p>
                     </div>
                   </DropdownMenuLabel>

@@ -27,7 +27,7 @@ export default function SuppliersPage() {
   async function loadSuppliers() {
     setLoading(true);
     const { data } = await supabase.from('suppliers').select('*').order('created_at', { ascending: false });
-    if (data) setSuppliers(data);
+    if (data) setSuppliers(data as Supplier[]);
     setLoading(false);
   }
 
@@ -48,8 +48,21 @@ export default function SuppliersPage() {
     setSaving(true);
     setError('');
 
-    const data = { name: form.name, code: form.code || null, email: form.email || null, phone: form.phone || null, address: form.address || null, city: form.city || null, country: form.country, contact_person: form.contact_person || null, notes: form.notes || null, is_active: form.is_active };
-    const { error: saveError } = editing ? await supabase.from('suppliers').update(data as any).eq('id', editing.id) : await supabase.from('suppliers').insert(data as any);
+    const data = {
+      name: form.name,
+      code: form.code || null,
+      email: form.email || null,
+      phone: form.phone || null,
+      address: form.address || null,
+      city: form.city || null,
+      country: form.country,
+      contact_person: form.contact_person || null,
+      notes: form.notes || null,
+      is_active: form.is_active
+    };
+    const { error: saveError } = editing
+      ? await supabase.from('suppliers').update(data).eq('id', editing.id)
+      : await supabase.from('suppliers').insert(data);
 
     if (saveError) { setError(saveError.message); setSaving(false); return; }
     setSaving(false);

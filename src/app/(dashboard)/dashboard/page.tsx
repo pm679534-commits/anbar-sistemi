@@ -34,6 +34,13 @@ interface StockMovementWithDetails extends StockMovement {
   } | null;
 }
 
+interface StockWithProduct {
+  quantity: number;
+  product: {
+    cost_price: number;
+  } | null;
+}
+
 interface LowStockProduct extends Omit<Product, 'category'> {
   total_stock: number;
   category: {
@@ -127,7 +134,8 @@ export default async function DashboardPage() {
 
   let totalStockValue = 0;
   if (stockResult.data) {
-    totalStockValue = stockResult.data.reduce((sum, entry) => {
+    const stockData: StockWithProduct[] = stockResult.data as StockWithProduct[];
+    totalStockValue = stockData.reduce((sum: number, entry: StockWithProduct) => {
       const price = entry.product?.cost_price || 0;
       return sum + (entry.quantity * price);
     }, 0);
@@ -141,10 +149,11 @@ export default async function DashboardPage() {
   // Process low stock products
   let lowStockProducts: LowStockProduct[] = [];
   if (lowStockProductsResult.data) {
-    lowStockProducts = lowStockProductsResult.data
-      .map((product) => {
+    const productsData = lowStockProductsResult.data as Array<Product & { stock?: Array<{ quantity: number }> }>;
+    lowStockProducts = productsData
+      .map((product): LowStockProduct => {
         const totalStock = product.stock?.reduce(
-          (sum, entry) => sum + entry.quantity,
+          (sum: number, entry: { quantity: number }) => sum + entry.quantity,
           0
         ) || 0;
         return {
@@ -153,8 +162,8 @@ export default async function DashboardPage() {
           minimum_stock: product.minimum_stock || 0,
         } as LowStockProduct;
       })
-      .filter((product) => product.total_stock <= 10)
-      .sort((a, b) => a.total_stock - b.total_stock)
+      .filter((product: LowStockProduct) => product.total_stock <= 10)
+      .sort((a: LowStockProduct, b: LowStockProduct) => a.total_stock - b.total_stock)
       .slice(0, 5);
   }
 

@@ -76,9 +76,9 @@ export default function ProfilePage() {
 
         setProfile(data as Profile);
         setForm({
-          full_name: data.full_name || '',
-          phone: data.phone || '',
-          avatar_url: data.avatar_url || '',
+          full_name: (data as Profile).full_name || '',
+          phone: (data as Profile).phone || '',
+          avatar_url: (data as Profile).avatar_url || '',
         });
       } catch (err) {
         console.error('Unexpected error:', err);
@@ -130,7 +130,7 @@ export default function ProfilePage() {
         }
 
         // Update local profile state
-        setProfile((prev) =>
+        setProfile((prev: Profile | null): Profile | null =>
           prev
             ? {
                 ...prev,

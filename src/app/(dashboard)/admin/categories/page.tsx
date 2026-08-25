@@ -28,7 +28,7 @@ export default function CategoriesPage() {
   async function loadCategories() {
     setLoading(true);
     const { data } = await supabase.from('categories').select('*, parent:categories!parent_id(name)').order('sort_order');
-    if (data) setCategories(data as Category[]);
+    if (data) setCategories(data as unknown as Category[]);
     setLoading(false);
   }
 
@@ -53,10 +53,16 @@ export default function CategoriesPage() {
     setSaving(true);
     setError('');
 
-    const data = { name: formData.name, slug: formData.slug, description: formData.description || null, parent_id: formData.parent_id || null, is_active: formData.is_active };
+    const data = {
+      name: formData.name,
+      slug: formData.slug,
+      description: formData.description || null,
+      parent_id: formData.parent_id || null,
+      is_active: formData.is_active
+    };
     const { error: saveError } = editingCategory
-      ? await supabase.from('categories').update(data as any).eq('id', editingCategory.id)
-      : await supabase.from('categories').insert(data as any);
+      ? await supabase.from('categories').update(data).eq('id', editingCategory.id)
+      : await supabase.from('categories').insert(data);
 
     if (saveError) { setError(saveError.message); setSaving(false); return; }
     setSaving(false);

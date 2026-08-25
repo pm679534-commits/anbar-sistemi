@@ -31,8 +31,8 @@ export default function WarehousesPage() {
       supabase.from('warehouses').select('*, manager:profiles!manager_id(full_name)').order('created_at', { ascending: false }),
       supabase.from('profiles').select('*').in('role', ['admin', 'manager'])
     ]);
-    if (whRes.data) setWarehouses(whRes.data as Warehouse[]);
-    if (mgrsRes.data) setManagers(mgrsRes.data);
+    if (whRes.data) setWarehouses(whRes.data as unknown as Warehouse[]);
+    if (mgrsRes.data) setManagers(mgrsRes.data as Profile[]);
     setLoading(false);
   }
 
@@ -53,8 +53,18 @@ export default function WarehousesPage() {
     setSaving(true);
     setError('');
 
-    const data = { name: form.name, code: form.code, address: form.address || null, city: form.city || null, country: form.country, manager_id: form.manager_id || null, is_active: form.is_active };
-    const { error: saveError } = editing ? await supabase.from('warehouses').update(data as any).eq('id', editing.id) : await supabase.from('warehouses').insert(data as any);
+    const data = {
+      name: form.name,
+      code: form.code,
+      address: form.address || null,
+      city: form.city || null,
+      country: form.country,
+      manager_id: form.manager_id || null,
+      is_active: form.is_active
+    };
+    const { error: saveError } = editing
+      ? await supabase.from('warehouses').update(data).eq('id', editing.id)
+      : await supabase.from('warehouses').insert(data);
 
     if (saveError) { setError(saveError.message); setSaving(false); return; }
     setSaving(false);
