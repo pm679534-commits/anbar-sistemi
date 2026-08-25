@@ -1,4 +1,3 @@
-// @ts-nocheck
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -35,12 +34,12 @@ export default function UsersPage() {
   }
 
   async function updateRole(userId: string, role: string) {
-    await supabase.from('profiles').update({ role }).eq('id', userId);
+    await supabase.from('profiles').update({ role } as any).eq('id', userId);
     loadUsers();
   }
 
   async function toggleActive(userId: string, isActive: boolean) {
-    await supabase.from('profiles').update({ is_active: !isActive }).eq('id', userId);
+    await supabase.from('profiles').update({ is_active: !isActive } as any).eq('id', userId);
     loadUsers();
   }
 

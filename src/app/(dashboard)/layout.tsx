@@ -1,4 +1,3 @@
-// @ts-nocheck
 import { ReactNode } from 'react';
 import { redirect } from 'next/navigation';
 import Link from 'next/link';
@@ -78,7 +77,7 @@ export default async function DashboardLayout({ children }: DashboardLayoutProps
   }
 
   const userInitials = getInitials(profile.full_name || user.email || 'U');
-  const userRole = profile.role || 'staff';
+  const userRole = profile.role as 'admin' | 'manager' | 'staff';
 
   return (
     <div className="min-h-screen bg-slate-50">

@@ -1,4 +1,3 @@
-// @ts-nocheck
 'use client';
 
 import { useEffect, useState, useTransition } from 'react';
@@ -121,7 +120,7 @@ export default function ProfilePage() {
             phone: form.phone.trim() || null,
             avatar_url: form.avatar_url.trim() || null,
             updated_at: new Date().toISOString(),
-          })
+          } as any)
           .eq('id', user.id);
 
         if (error) {

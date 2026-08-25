@@ -1,4 +1,3 @@
-// @ts-nocheck
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -30,7 +29,7 @@ export default function OrdersPage() {
   }
 
   async function updateStatus(orderId: string, status: string) {
-    await supabase.from('orders').update({ status }).eq('id', orderId);
+    await supabase.from('orders').update({ status } as any).eq('id', orderId);
     loadOrders();
   }
 

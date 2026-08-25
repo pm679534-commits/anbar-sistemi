@@ -1,4 +1,3 @@
-// @ts-nocheck
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -55,7 +54,7 @@ export default function WarehousesPage() {
     setError('');
 
     const data = { name: form.name, code: form.code, address: form.address || null, city: form.city || null, country: form.country, manager_id: form.manager_id || null, is_active: form.is_active };
-    const { error: saveError } = editing ? await supabase.from('warehouses').update(data).eq('id', editing.id) : await supabase.from('warehouses').insert(data);
+    const { error: saveError } = editing ? await supabase.from('warehouses').update(data as any).eq('id', editing.id) : await supabase.from('warehouses').insert(data as any);
 
     if (saveError) { setError(saveError.message); setSaving(false); return; }
     setSaving(false);

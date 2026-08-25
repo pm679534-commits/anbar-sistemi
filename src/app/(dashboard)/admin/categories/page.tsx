@@ -1,4 +1,3 @@
-// @ts-nocheck
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -56,8 +55,8 @@ export default function CategoriesPage() {
 
     const data = { name: formData.name, slug: formData.slug, description: formData.description || null, parent_id: formData.parent_id || null, is_active: formData.is_active };
     const { error: saveError } = editingCategory
-      ? await supabase.from('categories').update(data).eq('id', editingCategory.id)
-      : await supabase.from('categories').insert(data);
+      ? await supabase.from('categories').update(data as any).eq('id', editingCategory.id)
+      : await supabase.from('categories').insert(data as any);
 
     if (saveError) { setError(saveError.message); setSaving(false); return; }
     setSaving(false);

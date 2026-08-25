@@ -1,4 +1,3 @@
-// @ts-nocheck
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -50,7 +49,7 @@ export default function SuppliersPage() {
     setError('');
 
     const data = { name: form.name, code: form.code || null, email: form.email || null, phone: form.phone || null, address: form.address || null, city: form.city || null, country: form.country, contact_person: form.contact_person || null, notes: form.notes || null, is_active: form.is_active };
-    const { error: saveError } = editing ? await supabase.from('suppliers').update(data).eq('id', editing.id) : await supabase.from('suppliers').insert(data);
+    const { error: saveError } = editing ? await supabase.from('suppliers').update(data as any).eq('id', editing.id) : await supabase.from('suppliers').insert(data as any);
 
     if (saveError) { setError(saveError.message); setSaving(false); return; }
     setSaving(false);

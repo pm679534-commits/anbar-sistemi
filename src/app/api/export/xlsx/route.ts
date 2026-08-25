@@ -1,4 +1,3 @@
-// @ts-nocheck
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 import { exportRateLimit } from '@/lib/rate-limit';
@@ -43,13 +42,13 @@ export async function GET(req: NextRequest) {
     if (fetchError) throw fetchError;
 
     // Filter by stock status
-    let filteredProducts = products || [];
+    let filteredProducts: any[] = products || [];
     if (filter === 'in_stock') {
-      filteredProducts = filteredProducts.filter(p =>
+      filteredProducts = filteredProducts.filter((p: any) =>
         p.stock && p.stock.some((s: any) => (!warehouseId || s.warehouse_id === warehouseId) && s.quantity > 0)
       );
     } else if (filter === 'out_of_stock') {
-      filteredProducts = filteredProducts.filter(p =>
+      filteredProducts = filteredProducts.filter((p: any) =>
         !p.stock || p.stock.every((s: any) => (!warehouseId || s.warehouse_id === warehouseId) && s.quantity === 0)
       );
     }

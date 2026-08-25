@@ -1,4 +1,3 @@
-// @ts-nocheck
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -78,8 +77,8 @@ export default function ProductsManagementPage() {
     };
 
     const { error: saveError } = editingProduct
-      ? await supabase.from('products').update(data).eq('id', editingProduct.id)
-      : await supabase.from('products').insert(data);
+      ? await supabase.from('products').update(data as any).eq('id', editingProduct.id)
+      : await supabase.from('products').insert(data as any);
 
     if (saveError) {
       setError(saveError.message);
