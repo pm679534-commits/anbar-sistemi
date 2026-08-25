@@ -1,7 +1,7 @@
 import { createServerClient } from '@supabase/ssr';
 import { NextResponse, type NextRequest } from 'next/server';
 
-async function handleRequest(request: NextRequest) {
+export default async function proxy(request: NextRequest) {
   let supabaseResponse = NextResponse.next({ request });
 
   const supabase = createServerClient(
@@ -56,34 +56,6 @@ async function handleRequest(request: NextRequest) {
   );
 
   return supabaseResponse;
-}
-
-export async function GET(request: NextRequest) {
-  return handleRequest(request);
-}
-
-export async function POST(request: NextRequest) {
-  return handleRequest(request);
-}
-
-export async function PUT(request: NextRequest) {
-  return handleRequest(request);
-}
-
-export async function PATCH(request: NextRequest) {
-  return handleRequest(request);
-}
-
-export async function DELETE(request: NextRequest) {
-  return handleRequest(request);
-}
-
-export async function HEAD(request: NextRequest) {
-  return handleRequest(request);
-}
-
-export async function OPTIONS(request: NextRequest) {
-  return handleRequest(request);
 }
 
 export const config = {
